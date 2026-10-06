@@ -1,0 +1,12 @@
+{
+  "name": "Inventário Colunas - Metalogalva",
+  "short_name": "Inventário",
+  "description": "Leitura das etiquetas das colunas para o inventário",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#092642",
+  "theme_color": "#092642",
+  "orientation": "portrait-primary",
+  "icons": [{ "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
