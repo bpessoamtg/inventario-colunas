@@ -398,13 +398,21 @@ const SUPABASE_URL  = 'https://cpoghfbbawubcmdtmpfj.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwb2doZmJiYXd1YmNtZHRtcGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MDUzMDYsImV4cCI6MjA5NTk4MTMwNn0.fdInpb2SViVNmSg7VR0cYDK6qkGROfFm5OWGTBi8ORA';
 const SB_API = SUPABASE_URL + '/rest/v1';
 
+let avisoSessaoEm = 0;
 async function sb(path, opts = {}) {
   const headers = { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON, 'Content-Type': 'application/json' };
   if (opts.prefer) headers.Prefer = opts.prefer;
+  // Os dados só abrem a quem entrou com o PIN (2026-12-23). As apps estão no
+  // mesmo endereço: vale a sessão aberta na app de picking deste aparelho.
+  try { const ses = localStorage.getItem('picking_sessao'); if (ses) headers['x-sessao'] = ses; } catch {}
   const res = await fetch(SB_API + path, {
     method: opts.method || 'GET', headers,
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
   });
+  if (res.status === 401 || res.status === 403) {
+    if (Date.now() - avisoSessaoEm > 60000) { avisoSessaoEm = Date.now(); toast('Entre primeiro na app de picking neste aparelho, com o seu PIN. As leituras ficam guardadas.', 'err'); }
+    throw new Error('sem sessão na app de picking');
+  }
   if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + (await res.text()));
   if (res.status === 204) return null;
   const ct = res.headers.get('content-type') || '';
